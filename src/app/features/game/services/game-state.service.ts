@@ -3,7 +3,7 @@ import { Board, Cell, CellPosition, Difficulty } from '../../../core/models/sudo
 import { MoveRecord, SavedGameState } from '../../../core/models/game-state.model';
 import { StorageService } from '../../../core/services/storage.service';
 import { SudokuGeneratorService } from './sudoku-generator.service';
-import { findHint, Hint } from '../../../core/sudoku/hint';
+import { completeNotes, findHint, findMistake, Hint } from '../../../core/sudoku/hint';
 
 @Injectable({ providedIn: 'root' })
 export class GameStateService {
@@ -206,13 +206,31 @@ export class GameStateService {
     const b = this.board();
     if (b.length === 0 || this.isComplete()) return;
     const cells = b.flat();
-    this.hint.set(
-      findHint({
-        values: cells.map(c => c.value ?? 0),
-        solution: cells.map(c => c.solution),
-        notes: cells.map(c => c.notes),
-      }),
-    );
+    const input = {
+      values: cells.map(c => c.value ?? 0),
+      solution: cells.map(c => c.solution),
+      notes: cells.map(c => c.notes),
+    };
+
+    // A hint reasons on the notes, so fill in missing ones first (as one undoable move).
+    if (findMistake(input.values, input.solution) < 0) {
+      const filled = completeNotes(input);
+      if (filled) {
+        this.moveHistory.update(history => [
+          ...history,
+          {
+            kind: 'fill-notes',
+            position: this.selectedCell() ?? { row: 0, col: 0 },
+            previousValue: null,
+            newValue: null,
+            previousBoardNotes: input.notes.map(n => [...n]),
+          },
+        ]);
+        this.setAllNotes(filled);
+        input.notes = filled;
+      }
+    }
+    this.hint.set(findHint(input));
   }
 
   private toggleNote(row: number, col: number, digit: number): void {
@@ -266,6 +284,11 @@ export class GameStateService {
 
     const lastMove = history[history.length - 1];
     this.moveHistory.update(h => h.slice(0, -1));
+
+    if (lastMove.kind === 'fill-notes' && lastMove.previousBoardNotes) {
+      this.setAllNotes(lastMove.previousBoardNotes);
+      return;
+    }
 
     if (lastMove.kind === 'note' && lastMove.noteDigit !== undefined) {
       const cell = this.board()[lastMove.position.row][lastMove.position.col];
@@ -363,6 +386,16 @@ export class GameStateService {
           ci !== col ? cell : { ...cell, value, notes: notes ?? cell.notes }
         )
       )
+    );
+  }
+
+  /** Replaces the notes of every cell; `notes` is indexed row * 9 + col. */
+  private setAllNotes(notes: number[][]): void {
+    this.board.update(board =>
+      board.map((row, r) => row.map((cell, c) => {
+        const next = notes[r * 9 + c] ?? [];
+        return cell.notes === next ? cell : { ...cell, notes: next };
+      })),
     );
   }
 

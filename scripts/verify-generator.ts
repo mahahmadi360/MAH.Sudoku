@@ -17,7 +17,7 @@ import { bit, PEERS } from '../src/app/core/sudoku/geometry';
 import { DIFFICULTY_TIER, solveLogically } from '../src/app/core/sudoku/logical-solver';
 import { DIFFICULTY_MIN_EMPTY, PuzzleGenerator, seededRandom } from '../src/app/core/sudoku/puzzle-generator';
 import { TECHNIQUES } from '../src/app/core/sudoku/techniques';
-import { findHint } from '../src/app/core/sudoku/hint';
+import { completeNotes, findHint } from '../src/app/core/sudoku/hint';
 
 declare const process: { argv: string[]; exit(code: number): never };
 
@@ -91,9 +91,12 @@ function checkSoundness(puzzle: RawGrid, solution: RawGrid, label: string): void
 function checkHints(puzzle: RawGrid, solution: RawGrid, label: string): void {
   const truth = solution.flat();
   const values = puzzle.flat();
-  const notes: number[][] = values.map(() => []);
+  let notes: number[][] = values.map(() => []);
   for (let step = 0; step < 2000; step++) {
     if (values.every(v => v !== 0)) return;
+    // Like the app: fill in missing notes first, and they must always hold the correct digit.
+    notes = completeNotes({ values, solution: truth, notes }) ?? notes;
+    if (notes.some((n, i) => !values[i] && !n.includes(truth[i]))) return fail(`${label}: filled notes miss a correct digit`);
     const hint = findHint({ values, solution: truth, notes });
     if (hint.technique === 'none' || hint.technique === 'mistake') {
       fail(`${label}: hint step ${step + 1} gave "${hint.technique}"`);

@@ -68,6 +68,30 @@ function candidateGrid(input: HintInput): CandidateGrid {
   return grid;
 }
 
+/** Index of the first placed value that is wrong, or -1. */
+export function findMistake(values: readonly number[], solution: readonly number[]): number {
+  return values.findIndex((v, i) => v !== 0 && v !== solution[i]);
+}
+
+/**
+ * Notes a hint needs before it can reason: every empty cell must have notes
+ * that still hold its correct digit. Returns the completed notes, or null
+ * when the player's notes are already complete. Cells whose notes are fine
+ * are left as the player wrote them.
+ */
+export function completeNotes(input: HintInput): number[][] | null {
+  const grid = new CandidateGrid();
+  grid.candidates.fill(FULL_MASK);
+  for (let i = 0; i < 81; i++) if (input.values[i]) grid.place(i, input.values[i]);
+  let changed = false;
+  const notes = input.notes.map((cellNotes, i) => {
+    if (input.values[i] || cellNotes.includes(input.solution[i])) return cellNotes;
+    changed = true;
+    return digitsOf(grid.candidates[i]);
+  });
+  return changed ? notes : null;
+}
+
 /** Finds the simplest next step for the current board. */
 export function findHint(input: HintInput): Hint {
   const cells = new Map<string, HintCell>();
