@@ -19,8 +19,8 @@ html[data-theme='light'] {
   --sudoku-text-secondary: #666666;
   --sudoku-hint-area-bg: #fff8e1;
   --sudoku-hint-pattern-color: #fb8c00;
-  --sudoku-hint-place-color: #2e7d32;
-  --sudoku-hint-remove-color: #d32f2f;
+  --sudoku-hint-place-color: #00a300;
+  --sudoku-hint-remove-color: #f00000;
   color-scheme: light;
 
   @include mat.theme((
@@ -53,8 +53,8 @@ html[data-theme='dark'] {
   --sudoku-text-secondary: #aaaaaa;
   --sudoku-hint-area-bg: #3a3326;
   --sudoku-hint-pattern-color: #ffb74d;
-  --sudoku-hint-place-color: #81c784;
-  --sudoku-hint-remove-color: #ef9a9a;
+  --sudoku-hint-place-color: #3dff6e;
+  --sudoku-hint-remove-color: #ff4d4d;
   color-scheme: dark;
 
   @include mat.theme((
