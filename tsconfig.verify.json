@@ -1,0 +1,12 @@
+/* Compiles the framework-free Sudoku engine and its verification script for Node. */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./out-tsc/verify",
+    "module": "CommonJS",
+    "moduleResolution": "node",
+    "importHelpers": false,
+    "types": []
+  },
+  "files": ["scripts/verify-generator.ts"]
+}

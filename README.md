@@ -37,11 +37,20 @@ Available npm scripts in this repository:
 - `npm start` / `ng serve` — start the development server
 - `npm run build` — build the application
 - `npm run watch` — build in watch mode for development
-- `npm test` — placeholder script; no tests are configured
+- `npm test` — generate puzzles for every difficulty and verify them (`npm test -- 100` for more)
 
-## Notes
+## Difficulty levels
 
-This repository does not currently include a configured unit test or end-to-end test setup.
+Each difficulty allows a fixed set of solving techniques, and every generated puzzle needs at least one technique of its level:
+
+| Difficulty | Techniques allowed |
+| --- | --- |
+| Easy | Full house, naked single, hidden single |
+| Medium | + Pointing, claiming, naked/hidden pair, naked triple |
+| Hard | + Hidden triple, naked/hidden quad, X-Wing, Skyscraper, 2-String Kite |
+| Expert | + Swordfish, XY-Wing, Simple Coloring, Empty Rectangle |
+
+The generator (`src/app/core/sudoku/`) digs holes in a random solved grid one cell at a time. After each hole it checks that the techniques of the chosen level can still solve the puzzle; if not, the digit goes back. A puzzle solved by these sound techniques also has exactly one solution, so no separate brute-force uniqueness check is needed.
 
 ## Additional Resources
 
