@@ -37,8 +37,8 @@
   }
 
   @if (gameState.isComplete()) {
-    <div class="completion-banner">
+    <button type="button" class="completion-banner" (click)="openNewGameDialog()">
       <span>{{ 'game.puzzleComplete' | translate }}</span>
-    </div>
+    </button>
   }
 </div>
