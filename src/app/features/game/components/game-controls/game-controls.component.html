@@ -7,6 +7,10 @@
     <mat-icon>backspace</mat-icon>
     <span>{{ 'game.erase' | translate }}</span>
   </button>
+  <button mat-button class="hint-button" (click)="onHint()" [disabled]="!canHint()" [attr.aria-label]="'aria.showHint' | translate">
+    <mat-icon>lightbulb</mat-icon>
+    <span>{{ 'game.hint' | translate }}</span>
+  </button>
   <button
     mat-button
     class="hints-toggle"
@@ -16,9 +20,5 @@
     [attr.aria-pressed]="isHintMode()">
     <mat-icon>edit_note</mat-icon>
     <span>{{ 'game.hints' | translate }}</span>
-  </button>
-  <button mat-button class="hint-button" (click)="onHint()" [disabled]="!canHint()" [attr.aria-label]="'aria.showHint' | translate">
-    <mat-icon>lightbulb</mat-icon>
-    <span>{{ 'game.hint' | translate }}</span>
   </button>
 </div>
