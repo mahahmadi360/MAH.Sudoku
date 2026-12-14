@@ -5,13 +5,6 @@ export enum Difficulty {
   Expert = 'expert',
 }
 
-export const DIFFICULTY_REMOVALS: Record<Difficulty, number> = {
-  [Difficulty.Easy]: 30,
-  [Difficulty.Medium]: 40,
-  [Difficulty.Hard]: 50,
-  [Difficulty.Expert]: 56,
-};
-
 export enum SolvingTechnique {
   FullHouse = 'full-house',
   NakedSingle = 'naked-single',
