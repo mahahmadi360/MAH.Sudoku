@@ -1,5 +1,7 @@
 {
   "app.title": "Sudoku",
+  "app.update": "Update",
+  "aria.updateApp": "Update the app to the latest version",
   "game.newGame": "New Game",
   "game.check": "Check",
   "game.undo": "Undo",
