@@ -32,9 +32,10 @@ This will compile your project and store the build artifacts in the `dist/` dire
 
 ## Versioning and app updates
 
-The app version is shown next to the title (for example "Sudoku v1"). It lives in
-`src/app/core/version.ts`. **Bump `APP_VERSION` by one in every release** (every change
-merged to `master`), so users can see which version they are running.
+The app version is shown next to the title (for example "Sudoku 1.0.0"). It comes from the
+`version` field in `package.json`. **Raise it in every release** (every change merged to
+`master`), for example with `npm version patch --no-git-tag-version`, so users can see which
+version they are running.
 
 The production build includes an Angular service worker (`ngsw-config.json`). When a
 new version is deployed, the installed PWA downloads it in the background and an
