@@ -67,6 +67,9 @@ export class GameComponent implements OnInit, OnDestroy {
     } else if (key === 'z' && (event.ctrlKey || event.metaKey)) {
       this.gameState.undo();
       event.preventDefault();
+    } else if ((key === 'h' || key === 'H') && !event.ctrlKey && !event.metaKey) {
+      this.gameState.showHint();
+      event.preventDefault();
     } else if ((key === 'n' || key === 'N') && !event.ctrlKey && !event.metaKey) {
       this.gameState.toggleHintMode();
       event.preventDefault();
@@ -87,6 +90,10 @@ export class GameComponent implements OnInit, OnDestroy {
 
   onUndo(): void {
     this.gameState.undo();
+  }
+
+  onHint(): void {
+    this.gameState.showHint();
   }
 
   onToggleHints(): void {

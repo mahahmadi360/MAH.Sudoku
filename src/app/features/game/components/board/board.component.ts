@@ -1,6 +1,7 @@
 import { Component, input, output, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Board, CellPosition } from '../../../../core/models/sudoku.model';
 import { CellComponent } from '../cell/cell.component';
+import { Hint, HintCell } from '../../../../core/sudoku/hint';
 import { TranslationService } from '../../../../core/services/translation.service';
 import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 
@@ -18,6 +19,7 @@ export class BoardComponent {
   readonly selectedCell = input<CellPosition | null>(null);
   readonly highlightedCells = input<Set<string>>(new Set());
   readonly selectedNumber = input<number | null>(null);
+  readonly hint = input<Hint | null>(null);
 
   readonly cellSelect = output<CellPosition>();
 
@@ -46,6 +48,10 @@ export class BoardComponent {
     }
 
     return false;
+  }
+
+  hintCell(row: number, col: number): HintCell | null {
+    return this.hint()?.cells.get(`${row}-${col}`) ?? null;
   }
 
   isSameNumber(value: number | null): boolean {

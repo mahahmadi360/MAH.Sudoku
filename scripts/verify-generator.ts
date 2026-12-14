@@ -17,6 +17,7 @@ import { bit, PEERS } from '../src/app/core/sudoku/geometry';
 import { DIFFICULTY_TIER, solveLogically } from '../src/app/core/sudoku/logical-solver';
 import { DIFFICULTY_MIN_EMPTY, PuzzleGenerator, seededRandom } from '../src/app/core/sudoku/puzzle-generator';
 import { TECHNIQUES } from '../src/app/core/sudoku/techniques';
+import { findHint } from '../src/app/core/sudoku/hint';
 
 declare const process: { argv: string[]; exit(code: number): never };
 
@@ -81,6 +82,43 @@ function checkSoundness(puzzle: RawGrid, solution: RawGrid, label: string): void
   }
 }
 
+
+/**
+ * Plays a puzzle by following hints only, like a player pressing Hint and
+ * doing what it says. Every hint must be correct, colour at least one cell,
+ * and lead to the full solution.
+ */
+function checkHints(puzzle: RawGrid, solution: RawGrid, label: string): void {
+  const truth = solution.flat();
+  const values = puzzle.flat();
+  const notes: number[][] = values.map(() => []);
+  for (let step = 0; step < 2000; step++) {
+    if (values.every(v => v !== 0)) return;
+    const hint = findHint({ values, solution: truth, notes });
+    if (hint.technique === 'none' || hint.technique === 'mistake') {
+      fail(`${label}: hint step ${step + 1} gave "${hint.technique}"`);
+      return;
+    }
+    let acted = false;
+    for (const [key, cell] of hint.cells) {
+      const [r, c] = key.split('-').map(Number);
+      const i = r * 9 + c;
+      if (cell.place !== null) {
+        if (cell.place !== truth[i]) return fail(`${label}: ${hint.technique} hint placed a wrong digit at ${key}`);
+        values[i] = cell.place;
+        notes[i] = [];
+        acted = true;
+      } else if (cell.remove.length) {
+        if (cell.remove.includes(truth[i])) return fail(`${label}: ${hint.technique} hint removed the correct digit at ${key}`);
+        notes[i] = cell.candidates.filter(d => !cell.remove.includes(d));
+        acted = true;
+      }
+    }
+    if (!acted) return fail(`${label}: ${hint.technique} hint shows nothing to do`);
+  }
+  fail(`${label}: hints did not finish the puzzle`);
+}
+
 const generator = new PuzzleGenerator({ random: seededRandom(20261214) });
 const difficulties = [Difficulty.Easy, Difficulty.Medium, Difficulty.Hard, Difficulty.Expert];
 
@@ -106,6 +144,7 @@ for (const difficulty of difficulties) {
     if (empties[n] < DIFFICULTY_MIN_EMPTY[difficulty]) fail(`${label}: only ${empties[n]} empty cells`);
     for (const step of analysis.steps) used.set(step.technique, (used.get(step.technique) ?? 0) + 1);
     checkSoundness(puzzle, solution, label);
+    checkHints(puzzle, solution, label);
   }
 
   const avg = (values: number[]): string => (values.reduce((a, b) => a + b, 0) / values.length).toFixed(1);
@@ -130,6 +169,19 @@ for (let n = 0; n < perDifficulty * 2; n++) {
   }
   const puzzle = Array.from({ length: 9 }, (_, r) => cells.slice(r * 9, r * 9 + 9));
   checkSoundness(puzzle, solution, `minimal #${n + 1}`);
+}
+
+// A wrong value is reported as a mistake before any technique.
+{
+  const { puzzle, solution } = generator.generate(Difficulty.Easy);
+  const values = puzzle.flat();
+  const truth = solution.flat();
+  const empty = values.indexOf(0);
+  values[empty] = (truth[empty] % 9) + 1;
+  const hint = findHint({ values, solution: truth, notes: values.map(() => []) });
+  if (hint.technique !== 'mistake' || !hint.cells.get(`${Math.floor(empty / 9)}-${empty % 9}`)?.wrong) {
+    fail('a wrong value was not reported as a mistake');
+  }
 }
 
 if (failures.length) {

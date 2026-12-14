@@ -12,6 +12,7 @@
             [isConflict]="isConflict(rowIndex, colIndex)"
             [isSameNumber]="isSameNumber(cell.value)"
             [selectedNumber]="selectedNumber()"
+            [hint]="hintCell(rowIndex, colIndex)"
             (select)="onCellSelect(rowIndex, colIndex)" />
         </div>
       }

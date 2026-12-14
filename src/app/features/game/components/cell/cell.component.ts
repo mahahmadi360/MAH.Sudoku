@@ -1,6 +1,7 @@
 import { Component, input, output, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Cell } from '../../../../core/models/sudoku.model';
 import { TranslationService } from '../../../../core/services/translation.service';
+import { HintCell } from '../../../../core/sudoku/hint';
 
 @Component({
   selector: 'app-cell',
@@ -17,6 +18,7 @@ export class CellComponent {
   readonly isConflict = input(false);
   readonly isSameNumber = input(false);
   readonly selectedNumber = input<number | null>(null);
+  readonly hint = input<HintCell | null>(null);
 
   readonly select = output<void>();
 
@@ -30,6 +32,23 @@ export class CellComponent {
     const empty = this.translationService.translate('aria.empty');
     return `${row} ${c.row + 1}, ${col} ${c.col + 1}, ${c.value ? val + ' ' + c.value : empty}`;
   });
+
+  /** Digits to draw as small marks: the hint's candidates while a hint is shown, otherwise the notes. */
+  readonly marks = computed(() => {
+    const h = this.hint();
+    const c = this.cell();
+    if (h && (h.place || h.pattern.length || h.remove.length)) return h.candidates;
+    return c.notes;
+  });
+
+  markClass(digit: number): string {
+    const h = this.hint();
+    if (!h) return '';
+    if (h.remove.includes(digit)) return 'hint-remove';
+    if (h.place === digit) return 'hint-place';
+    if (h.pattern.includes(digit)) return 'hint-pattern';
+    return '';
+  }
 
   onSelect(): void {
     this.select.emit();

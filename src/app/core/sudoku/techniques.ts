@@ -19,9 +19,16 @@ import {
   UNITS,
 } from './geometry';
 
+/** A candidate (cell index + digit mask) that is part of a technique's pattern. */
+export type PatternCandidate = readonly [cell: number, mask: Mask];
+
 export interface Change {
   placements: number;
   eliminations: number;
+  /** Candidates that form the pattern behind the deduction (shown by hints). */
+  pattern?: PatternCandidate[];
+  /** Cells (units, lines, boxes) the deduction reasons about (shown by hints). */
+  area?: readonly number[];
 }
 
 export interface Technique {
@@ -34,8 +41,17 @@ export interface Technique {
   apply(grid: CandidateGrid): Change | null;
 }
 
-const placed = (): Change => ({ placements: 1, eliminations: 0 });
-const eliminated = (count: number): Change | null => (count ? { placements: 0, eliminations: count } : null);
+const placed = (area: readonly number[], pattern: PatternCandidate[] = []): Change => ({
+  placements: 1,
+  eliminations: 0,
+  pattern,
+  area,
+});
+const eliminated = (count: number, pattern: () => PatternCandidate[], area: readonly number[] = []): Change | null =>
+  count ? { placements: 0, eliminations: count, pattern: pattern(), area } : null;
+/** Pattern entries for `digit` in each of `cells`. */
+const digitIn = (cells: Iterable<number>, digit: number): PatternCandidate[] => [...cells].map(i => [i, bit(digit)]);
+const union = (...groups: (readonly number[])[]): number[] => [...new Set(groups.flat())];
 
 // ---------------------------------------------------------------- singles
 
@@ -56,7 +72,7 @@ function fullHouse(g: CandidateGrid): Change | null {
         return null;
       }
       g.place(empty, digit);
-      return placed();
+      return placed(unit);
     }
   }
   return null;
@@ -68,7 +84,7 @@ function nakedSingle(g: CandidateGrid): Change | null {
     const digit = singleDigit(g.candidates[i]);
     if (digit) {
       g.place(i, digit);
-      return placed();
+      return placed([i, ...PEERS[i]]);
     }
   }
   return null;
@@ -87,7 +103,7 @@ function hiddenSingle(g: CandidateGrid): Change | null {
       }
       if (cells.length === 1) {
         g.place(cells[0], digit);
-        return placed();
+        return placed(unit);
       }
     }
   }
@@ -105,11 +121,11 @@ function pointing(g: CandidateGrid): Change | null {
       const c = colOf(cells[0]);
       if (cells.every(i => rowOf(i) === r)) {
         const n = g.eliminate(ROWS[r].filter(i => boxOf(i) !== b), bit(digit));
-        if (n) return eliminated(n);
+        if (n) return eliminated(n, () => digitIn(cells, digit), union(BOXES[b], ROWS[r]));
       }
       if (cells.every(i => colOf(i) === c)) {
         const n = g.eliminate(COLS[c].filter(i => boxOf(i) !== b), bit(digit));
-        if (n) return eliminated(n);
+        if (n) return eliminated(n, () => digitIn(cells, digit), union(BOXES[b], COLS[c]));
       }
     }
   }
@@ -124,7 +140,7 @@ function claiming(g: CandidateGrid): Change | null {
       const b = boxOf(cells[0]);
       if (!cells.every(i => boxOf(i) === b)) continue;
       const n = g.eliminate(BOXES[b].filter(i => !line.includes(i)), bit(digit));
-      if (n) return eliminated(n);
+      if (n) return eliminated(n, () => digitIn(cells, digit), union(line, BOXES[b]));
     }
   }
   return null;
@@ -141,8 +157,9 @@ function nakedSubset(size: number) {
         let mask = 0;
         for (const i of group) mask |= g.candidates[i];
         if (popcount(mask) !== size) continue;
+        const before = group.map(i => g.candidates[i]);
         const n = g.eliminate(unit.filter(i => !group.includes(i)), mask);
-        if (n) return eliminated(n);
+        if (n) return eliminated(n, () => group.map((i, k) => [i, before[k]] as const), unit);
       }
     }
     return null;
@@ -165,7 +182,7 @@ function hiddenSubset(size: number) {
         const keep: Mask = digits.reduce((m, d) => m | bit(d), 0);
         let n = 0;
         for (const i of cells) n += g.eliminate([i], ~keep & 0x1ff);
-        if (n) return eliminated(n);
+        if (n) return eliminated(n, () => [...cells].map(i => [i, keep] as const), unit);
       }
     }
     return null;
@@ -191,7 +208,11 @@ function fish(size: number) {
           const baseCells = new Set(indexes.flatMap(i => bases[i]));
           const targets = [...coverIndexes].flatMap(c => covers[c]).filter(i => !baseCells.has(i));
           const n = g.eliminate(targets, bit(digit));
-          if (n) return eliminated(n);
+          if (n) {
+            const baseLines = indexes.map(i => bases[i]);
+            const coverLines = [...coverIndexes].map(c => covers[c]);
+            return eliminated(n, () => digitIn(indexes.flatMap(i => lines[i]), digit), union(...baseLines, ...coverLines));
+          }
         }
       }
     }
@@ -220,7 +241,7 @@ function skyscraper(g: CandidateGrid): Change | null {
               if (cross(roofA) === cross(roofB)) continue; // that is an X-Wing
               const targets = PEERS[roofA].filter(i => sees(i, roofB));
               const n = g.eliminate(targets, bit(digit));
-              if (n) return eliminated(n);
+              if (n) return eliminated(n, () => digitIn([baseA, roofA, baseB, roofB], digit), union(lines[a], lines[b]));
             }
           }
         }
@@ -244,7 +265,7 @@ function twoStringKite(g: CandidateGrid): Change | null {
             if (boxOf(rEnd) === boxOf(rBox) || boxOf(cEnd) === boxOf(cBox)) continue;
             const target = rowOf(cEnd) * 9 + colOf(rEnd);
             const n = g.eliminate([target], bit(digit));
-            if (n) return eliminated(n);
+            if (n) return eliminated(n, () => digitIn([rEnd, rBox, cBox, cEnd], digit), union(ROWS[rowOf(rBox)], COLS[colOf(cBox)]));
           }
         }
       }
@@ -276,7 +297,7 @@ function emptyRectangle(g: CandidateGrid): Change | null {
             const other = link.find(i => rowOf(i) !== r)!;
             if (boxRows.includes(rowOf(other))) continue;
             const n = g.eliminate([rowOf(other) * 9 + c], mask);
-            if (n) return eliminated(n);
+            if (n) return eliminated(n, () => digitIn([...boxCells, ...link], digit), union(BOXES[b], COLS[c2]));
           }
 
           // Strong link in a row outside the box, with one end on column c.
@@ -287,7 +308,7 @@ function emptyRectangle(g: CandidateGrid): Change | null {
             const other = link.find(i => colOf(i) !== c)!;
             if (boxCols.includes(colOf(other))) continue;
             const n = g.eliminate([r * 9 + colOf(other)], mask);
-            if (n) return eliminated(n);
+            if (n) return eliminated(n, () => digitIn([...boxCells, ...link], digit), union(BOXES[b], ROWS[r2]));
           }
         }
       }
@@ -328,7 +349,7 @@ function simpleColoring(g: CandidateGrid): Change | null {
         const same = component.filter(i => color.get(i) === shade);
         if (same.some((a, k) => same.slice(k + 1).some(b => sees(a, b)))) {
           const n = g.eliminate(same, bit(digit));
-          if (n) return eliminated(n);
+          if (n) return eliminated(n, () => digitIn(component, digit));
         }
       }
 
@@ -341,7 +362,7 @@ function simpleColoring(g: CandidateGrid): Change | null {
         if (seen === 3) targets.push(i);
       }
       const n = g.eliminate(targets, bit(digit));
-      if (n) return eliminated(n);
+      if (n) return eliminated(n, () => digitIn(component, digit));
     }
   }
   return null;
@@ -364,7 +385,10 @@ function xyWing(g: CandidateGrid): Change | null {
         if (popcount(z) !== 1) continue;
         const targets = PEERS[wings[a]].filter(i => sees(i, wings[b]));
         const n = g.eliminate(targets, z);
-        if (n) return eliminated(n);
+        if (n) {
+          const cells = [pivot, wings[a], wings[b]];
+          return eliminated(n, () => cells.map(i => [i, g.candidates[i]] as const));
+        }
       }
     }
   }
