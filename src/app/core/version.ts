@@ -1,7 +1,9 @@
+import packageJson from '../../../package.json';
+
 /**
- * Application version shown next to the title.
+ * Application version shown next to the title, e.g. "Sudoku 1.0.0".
  *
- * Bump this number by one in every release (every change merged to master),
- * so users can see which version they are running.
+ * It comes from the "version" field in package.json. Raise it in every release
+ * (every change merged to master), for example with `npm version patch|minor|major`.
  */
-export const APP_VERSION = 1;
+export const APP_VERSION: string = packageJson.version;
