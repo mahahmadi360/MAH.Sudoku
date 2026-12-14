@@ -4,7 +4,7 @@
 
   @if (appUpdate.updateAvailable()) {
     <button mat-button (click)="appUpdate.applyUpdate()" [attr.aria-label]="'aria.updateApp' | translate">
-      <mat-icon>system_update</mat-icon>
+      <mat-icon>arrow_downward</mat-icon>
       <span class="btn-text">{{ 'app.update' | translate }}</span>
     </button>
   }
