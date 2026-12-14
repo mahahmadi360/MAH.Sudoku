@@ -1,14 +1,32 @@
+:host {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+}
+
+// Always one row of four equal buttons, on any screen width.
 .controls {
-  display: flex;
-  gap: 12px;
-  justify-content: center;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
 
   button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
+    min-width: 0;
+    padding: 0 4px;
+
+    span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    mat-icon {
+      flex-shrink: 0;
+    }
   }
 
   .hints-toggle.active {
@@ -17,18 +35,19 @@
   }
 }
 
-@media (max-width: 360px) {
+// On narrow phones stack the icon above a smaller label so all four still fit.
+@media (max-width: 420px) {
   .controls {
-    gap: 8px;
+    gap: 4px;
 
     button {
+      flex-direction: column;
       gap: 0;
-      min-width: 90px;
-      padding: 0 5px;
-
-      span {
-        display: none;
-      }
+      height: auto;
+      min-height: 52px;
+      padding: 4px 2px;
+      font-size: 0.75rem;
+      line-height: 1.2;
 
       mat-icon {
         margin: 0;
