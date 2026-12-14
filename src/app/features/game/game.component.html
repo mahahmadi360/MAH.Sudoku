@@ -10,7 +10,7 @@
     [board]="gameState.board()"
     [selectedCell]="gameState.selectedCell()"
     [highlightedCells]="gameState.highlightedCells()"
-    [selectedNumber]="gameState.selectedNumber()"
+    [selectedNumber]="gameState.hint() ? null : gameState.selectedNumber()"
     [hint]="gameState.hint()"
     (cellSelect)="onCellSelect($event)" />
 

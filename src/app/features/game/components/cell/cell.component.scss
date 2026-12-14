@@ -64,7 +64,12 @@
     &.hint-place,
     &.hint-remove {
       opacity: 1;
-      font-weight: 800;
+      font-weight: 900;
+    }
+
+    &.hint-place,
+    &.hint-remove {
+      font-size: calc(var(--sudoku-cell-font-size) / 1.7);
     }
 
     &.hint-pattern {
