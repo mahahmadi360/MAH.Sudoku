@@ -11,11 +11,14 @@
     [selectedCell]="gameState.selectedCell()"
     [highlightedCells]="gameState.highlightedCells()"
     [selectedNumber]="gameState.selectedNumber()"
+    [hint]="gameState.hint()"
     (cellSelect)="onCellSelect($event)" />
 
   <app-game-controls
     [canUndo]="gameState.canUndo()"
     [isHintMode]="gameState.isHintMode()"
+    [canHint]="!gameState.isComplete()"
+    (hint)="onHint()"
     (undo)="onUndo()"
     (erase)="onErase()"
     (toggleHints)="onToggleHints()" />
@@ -23,6 +26,15 @@
   <app-numpad
     [numberCounts]="gameState.numberCounts()"
     (numberSelect)="onNumberSelect($event)" />
+
+  @if (gameState.hint(); as hint) {
+    <div class="hint-panel" role="status" aria-live="polite">
+      <div class="hint-technique">
+        {{ (hint.technique === 'mistake' ? 'hint.mistake' : hint.technique === 'none' ? 'hint.none' : 'technique.' + hint.technique) | translate }}
+      </div>
+      <div class="hint-summary">{{ hint.summary }}</div>
+    </div>
+  }
 
   @if (gameState.isComplete()) {
     <div class="completion-banner">

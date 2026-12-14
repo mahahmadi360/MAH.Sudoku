@@ -26,6 +26,29 @@
   color: var(--sudoku-text-secondary);
 }
 
+.hint-panel {
+  width: 100%;
+  max-width: 480px;
+  box-sizing: border-box;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--sudoku-hint-area-bg);
+  border-left: 4px solid var(--sudoku-hint-pattern-bg);
+  color: var(--sudoku-text);
+  animation: fadeIn 0.2s ease;
+
+  .hint-technique {
+    font-weight: 700;
+    font-size: 1rem;
+  }
+
+  .hint-summary {
+    font-size: 0.9rem;
+    color: var(--sudoku-text-secondary);
+    margin-top: 2px;
+  }
+}
+
 .completion-banner {
   padding: 12px 24px;
   border-radius: 8px;

@@ -3,6 +3,7 @@ import { Board, Cell, CellPosition, Difficulty } from '../../../core/models/sudo
 import { MoveRecord, SavedGameState } from '../../../core/models/game-state.model';
 import { StorageService } from '../../../core/services/storage.service';
 import { SudokuGeneratorService } from './sudoku-generator.service';
+import { findHint, Hint } from '../../../core/sudoku/hint';
 
 @Injectable({ providedIn: 'root' })
 export class GameStateService {
@@ -18,6 +19,8 @@ export class GameStateService {
   readonly moveHistory = signal<MoveRecord[]>([]);
   readonly isComplete = signal<boolean>(false);
   readonly isHintMode = signal<boolean>(false);
+  /** The hint on screen, cleared by the next change to the board. */
+  readonly hint = signal<Hint | null>(null);
 
   private timerInterval: ReturnType<typeof setInterval> | null = null;
 
@@ -123,6 +126,7 @@ export class GameStateService {
     this.moveHistory.set([]);
     this.isComplete.set(false);
     this.isHintMode.set(false);
+    this.hint.set(null);
     this.startTimer();
   }
 
@@ -147,6 +151,7 @@ export class GameStateService {
     );
     this.selectedCell.set(null);
     this.isHintMode.set(false);
+    this.hint.set(null);
 
     const allFilled = board.every(row => row.every(cell => cell.value !== null));
     const allCorrect = board.every(row => row.every(cell => cell.value === cell.solution));
@@ -164,6 +169,7 @@ export class GameStateService {
   }
 
   placeNumber(num: number): void {
+    this.hint.set(null);
     const pos = this.selectedCell();
     const b = this.board();
     if (!pos || b.length === 0) return;
@@ -195,9 +201,24 @@ export class GameStateService {
     this.isHintMode.update(v => !v);
   }
 
+  /** Shows the simplest next solving step on the board. */
+  showHint(): void {
+    const b = this.board();
+    if (b.length === 0 || this.isComplete()) return;
+    const cells = b.flat();
+    this.hint.set(
+      findHint({
+        values: cells.map(c => c.value ?? 0),
+        solution: cells.map(c => c.solution),
+        notes: cells.map(c => c.notes),
+      }),
+    );
+  }
+
   private toggleNote(row: number, col: number, digit: number): void {
     const cell = this.board()[row][col];
     if (cell.isGiven || cell.value !== null || this.isComplete()) return;
+    this.hint.set(null);
 
     const has = cell.notes.includes(digit);
     const newNotes = has
@@ -219,6 +240,7 @@ export class GameStateService {
   }
 
   eraseCell(): void {
+    this.hint.set(null);
     const pos = this.selectedCell();
     const b = this.board();
     if (!pos || b.length === 0) return;
@@ -238,6 +260,7 @@ export class GameStateService {
   }
 
   undo(): void {
+    this.hint.set(null);
     const history = this.moveHistory();
     if (history.length === 0 || this.isComplete()) return;
 

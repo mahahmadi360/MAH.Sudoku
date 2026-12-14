@@ -6,19 +6,24 @@
   [class.conflict]="isConflict()"
   [class.same-number]="isSameNumber()"
   [class.filled]="cell().value !== null"
+  [class.hint-area]="hint()?.area"
+  [class.hint-wrong]="hint()?.wrong"
   (click)="onSelect()"
   role="gridcell"
   [attr.aria-label]="ariaLabel()"
   tabindex="-1">
   @if (cell().value) {
     {{ cell().value }}
-  } @else if (cell().notes.length > 0) {
+  } @else if (hint()?.place) {
+    <span class="hint-place-value">{{ hint()!.place }}</span>
+  } @else if (marks().length > 0) {
     <div class="notes-grid">
       @for (i of digits; track i) {
         <div
           class="cell-hint"
-          [class.match]="cell().notes.includes(i) && selectedNumber() === i">
-          {{ cell().notes.includes(i) ? i : '' }}
+          [class]="'cell-hint ' + markClass(i)"
+          [class.match]="!hint() && marks().includes(i) && selectedNumber() === i">
+          {{ marks().includes(i) ? i : '' }}
         </div>
       }
     </div>

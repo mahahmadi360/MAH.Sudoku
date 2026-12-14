@@ -48,7 +48,7 @@ export function solveLogically(input: RawGrid | CandidateGrid, maxTier = 4): Log
       const change = technique.apply(grid);
       if (grid.invalid) break;
       if (!change) continue;
-      steps.push({ technique: technique.id, ...change });
+      steps.push({ technique: technique.id, placements: change.placements, eliminations: change.eliminations });
       hardestLevel = Math.max(hardestLevel, technique.tier);
       score += technique.score + change.eliminations;
       progressed = true;

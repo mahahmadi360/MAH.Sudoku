@@ -13,10 +13,12 @@ import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 export class GameControlsComponent {
   readonly canUndo = input(false);
   readonly isHintMode = input(false);
+  readonly canHint = input(true);
 
   readonly undo = output<void>();
   readonly erase = output<void>();
   readonly toggleHints = output<void>();
+  readonly hint = output<void>();
 
   onUndo(): void {
     this.undo.emit();
@@ -24,6 +26,10 @@ export class GameControlsComponent {
 
   onErase(): void {
     this.erase.emit();
+  }
+
+  onHint(): void {
+    this.hint.emit();
   }
 
   onToggleHints(): void {
