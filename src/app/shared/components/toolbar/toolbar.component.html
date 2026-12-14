@@ -1,6 +1,13 @@
 <mat-toolbar class="app-toolbar">
-  <span class="app-title">{{ 'app.title' | translate }}</span>
+  <span class="app-title">{{ 'app.title' | translate }} <span class="app-version">v{{ appVersion }}</span></span>
   <span class="spacer"></span>
+
+  @if (appUpdate.updateAvailable()) {
+    <button mat-flat-button class="update-btn" (click)="appUpdate.applyUpdate()" [attr.aria-label]="'aria.updateApp' | translate">
+      <mat-icon>system_update</mat-icon>
+      <span class="btn-text">{{ 'app.update' | translate }}</span>
+    </button>
+  }
 
   <button mat-button (click)="newGame.emit()" [attr.aria-label]="'aria.startNewGame' | translate">
     <mat-icon>add</mat-icon>

@@ -30,6 +30,18 @@ npm run build
 
 This will compile your project and store the build artifacts in the `dist/` directory.
 
+## Versioning and app updates
+
+The app version is shown next to the title (for example "Sudoku v1"). It lives in
+`src/app/core/version.ts`. **Bump `APP_VERSION` by one in every release** (every change
+merged to `master`), so users can see which version they are running.
+
+The production build includes an Angular service worker (`ngsw-config.json`). When a
+new version is deployed, the installed PWA downloads it in the background and an
+**Update** button appears in the toolbar. Tapping it switches to the new version and
+reloads the app. The app checks for updates on start, when it comes back to the
+foreground, and every 30 minutes.
+
 ## Scripts
 
 Available npm scripts in this repository:
