@@ -1,6 +1,6 @@
 import { Difficulty, CellPosition } from './sudoku.model';
 
-export type MoveKind = 'value' | 'note';
+export type MoveKind = 'value' | 'note' | 'fill-notes';
 
 export interface MoveRecord {
   kind: MoveKind;
@@ -14,6 +14,8 @@ export interface MoveRecord {
   // For 'note' moves
   noteDigit?: number;
   noteAdded?: boolean;
+  // For 'fill-notes' moves: every cell's notes before the hint filled them in
+  previousBoardNotes?: number[][];
 }
 
 export interface SavedGameState {

@@ -34,29 +34,13 @@
     color: var(--sudoku-cell-conflict-color);
   }
 
-  &.hint-area {
-    background: var(--sudoku-hint-area-bg);
-  }
-
   &.hint-wrong {
-    background: var(--sudoku-hint-remove-bg);
     color: var(--sudoku-hint-remove-color);
+    font-weight: 700;
   }
 
   &:hover:not(.selected) {
     filter: brightness(0.95);
-  }
-
-  .hint-place-value {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 78%;
-    height: 78%;
-    border-radius: 6px;
-    background: var(--sudoku-hint-place-bg);
-    color: var(--sudoku-hint-place-color);
-    font-weight: 700;
   }
 
   .notes-grid {
@@ -79,24 +63,19 @@
     &.hint-pattern,
     &.hint-place,
     &.hint-remove {
-      border-radius: 4px;
       opacity: 1;
-      font-weight: 700;
-      margin: 1px;
+      font-weight: 800;
     }
 
     &.hint-pattern {
-      background: var(--sudoku-hint-pattern-bg);
       color: var(--sudoku-hint-pattern-color);
     }
 
     &.hint-place {
-      background: var(--sudoku-hint-place-bg);
       color: var(--sudoku-hint-place-color);
     }
 
     &.hint-remove {
-      background: var(--sudoku-hint-remove-bg);
       color: var(--sudoku-hint-remove-color);
     }
 

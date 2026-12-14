@@ -6,7 +6,6 @@
   [class.conflict]="isConflict()"
   [class.same-number]="isSameNumber()"
   [class.filled]="cell().value !== null"
-  [class.hint-area]="hint()?.area"
   [class.hint-wrong]="hint()?.wrong"
   (click)="onSelect()"
   role="gridcell"
@@ -14,8 +13,6 @@
   tabindex="-1">
   @if (cell().value) {
     {{ cell().value }}
-  } @else if (hint()?.place) {
-    <span class="hint-place-value">{{ hint()!.place }}</span>
   } @else if (marks().length > 0) {
     <div class="notes-grid">
       @for (i of digits; track i) {
