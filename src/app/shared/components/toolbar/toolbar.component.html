@@ -3,7 +3,7 @@
   <span class="spacer"></span>
 
   @if (appUpdate.updateAvailable()) {
-    <button mat-flat-button class="update-btn" (click)="appUpdate.applyUpdate()" [attr.aria-label]="'aria.updateApp' | translate">
+    <button mat-button (click)="appUpdate.applyUpdate()" [attr.aria-label]="'aria.updateApp' | translate">
       <mat-icon>system_update</mat-icon>
       <span class="btn-text">{{ 'app.update' | translate }}</span>
     </button>
